@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stock Price Prediction GRU</title>
+    <link rel="stylesheet" href="/static/style.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">SP</div>
+          <div>
+            <p>Deep Learning</p>
+            <h1>Stock GRU</h1>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <a class="nav-link active" href="#predict"><span>⌁</span>Prediction</a>
+          <a class="nav-link" href="#dataset"><span>▦</span>Dataset</a>
+          <a class="nav-link" href="#model"><span>◎</span>GRU Model</a>
+          <a class="nav-link" href="#report"><span>◴</span>Report</a>
+        </nav>
+
+        <section class="status-panel">
+          <p class="section-label">Model Status</p>
+          <div class="status-row"><span class="pulse"></span>Ready for prediction</div>
+          <div class="mini-stat"><span>Training loss</span><strong>0.0184</strong></div>
+          <div class="mini-stat"><span>Validation RMSE</span><strong>2.31</strong></div>
+        </section>
+      </aside>
+
+      <section class="content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Stock Price Forecasting</p>
+            <h2>GRU Prediction Dashboard</h2>
+          </div>
+          <button class="ghost-button" type="button" id="refreshButton">Refresh</button>
+        </header>
+
+        <section class="hero-grid" id="predict">
+          <div class="hero-copy">
+            <p class="section-label">Next close estimate</p>
+            <div class="price-line">
+              <span id="predictedPrice">$184.62</span>
+              <small id="priceChange">+2.48%</small>
+            </div>
+
+            <p class="hero-text">
+              Forecast generated from recent price movement, normalized close values,
+              and GRU sequence windows.
+            </p>
+
+            <div class="result-summary" id="resultSummary">
+              Upload a CSV and run prediction to view the forecast result.
+            </div>
+
+            <div class="action-row">
+              <button class="primary-button" type="button" id="predictButton">Run Prediction</button>
+              <button class="secondary-button" type="button" id="downloadButton">Download Result</button>
+            </div>
+          </div>
+
+          <div class="chart-panel">
+            <div class="chart-header">
+              <div>
+                <p>Actual vs Predicted</p>
+                <strong id="chartTitle">AAPL · 60 days</strong>
+              </div>
+              <span class="badge">Live Preview</span>
+            </div>
+
+            <div class="chart-area">
+              <div class="grid-line"></div>
+              <div class="grid-line"></div>
+              <div class="grid-line"></div>
+
+              <svg viewBox="0 0 620 260">
+                <defs>
+                  <linearGradient id="actualFill" x1="0" x2="0" y1="0" y2="1">
+                    <stop offset="0%" stop-color="#2f80ed" stop-opacity="0.3" />
+                    <stop offset="100%" stop-color="#2f80ed" stop-opacity="0" />
+                  </linearGradient>
+                </defs>
+
+                <path
+                  id="areaPath"
+                  class="area"
+                  d="M20 205 C75 185, 98 143, 145 154 C200 168, 210 92, 270 106 C335 122, 360 60, 430 78 C495 95, 520 46, 600 57 L600 245 L20 245 Z"
+                />
+                <path
+                  id="actualPath"
+                  class="actual-line"
+                  d="M20 205 C75 185, 98 143, 145 154 C200 168, 210 92, 270 106 C335 122, 360 60, 430 78 C495 95, 520 46, 600 57"
+                />
+                <path
+                  id="predictedPath"
+                  class="predicted-line"
+                  d="M20 214 C70 192, 105 150, 150 161 C199 174, 222 100, 275 114 C332 132, 368 70, 433 87 C492 101, 528 54, 600 67"
+                />
+              </svg>
+            </div>
+
+            <div class="legend">
+              <span><i class="dot actual"></i>Actual price</span>
+              <span><i class="dot predicted"></i>Predicted price</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="dashboard-grid">
+          <form class="control-panel" id="predictionForm">
+            <div class="panel-heading">
+              <p class="section-label">Prediction Input</p>
+              <h3>Configure Forecast</h3>
+            </div>
+
+            <label>
+              Stock Symbol
+              <input type="text" id="stockSymbol" value="AAPL" maxlength="20" />
+            </label>
+
+            <label>
+              Forecast Days
+              <input type="number" id="forecastDays" min="1" max="30" value="7" />
+            </label>
+
+            <label>
+              Sequence Window
+              <input type="range" id="sequenceWindow" min="30" max="120" value="60" />
+              <span class="range-value"><span id="windowValue">60</span> days</span>
+            </label>
+
+            <label>
+              Dataset File
+              <input type="file" id="datasetFile" accept=".csv" />
+            </label>
+
+            <p class="dataset-message" id="datasetMessage">
+              Choose a CSV file, then press Run Prediction.
+            </p>
+
+            <button class="primary-button full-button" type="button" id="formPredictButton">
+              Run Prediction
+            </button>
+          </form>
+
+          <section class="metrics-panel" id="model">
+            <div class="panel-heading">
+              <p class="section-label">Model Performance</p>
+              <h3>Evaluation Metrics</h3>
+            </div>
+
+            <div class="metric-list">
+              <article class="metric-card"><span>MAE</span><strong id="maeValue">1.74</strong></article>
+              <article class="metric-card"><span>RMSE</span><strong id="rmseValue">2.31</strong></article>
+              <article class="metric-card"><span>R² Score</span><strong id="r2Value">0.94</strong></article>
+              <article class="metric-card"><span>Accuracy Trend</span><strong id="accuracyValue">91%</strong></article>
+            </div>
+          </section>
+
+          <section class="table-panel" id="dataset">
+            <div class="panel-heading">
+              <p class="section-label">Recent Predictions</p>
+              <h3>Output Table</h3>
+              <p class="result-note" id="resultNote">
+                Prediction rows will appear here after you run the forecast.
+              </p>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Actual</th>
+                    <th>Predicted</th>
+                    <th>Signal</th>
+                  </tr>
+                </thead>
+                <tbody id="predictionRows"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="report-panel" id="report">
+            <div class="panel-heading">
+              <p class="section-label">Training Report</p>
+              <h3>GRU Summary</h3>
+            </div>
+
+            <div class="report-list">
+              <div><span>Optimizer</span><strong>Adam</strong></div>
+              <div><span>Epochs</span><strong>50</strong></div>
+              <div><span>Batch Size</span><strong>64</strong></div>
+              <div><span>Target Column</span><strong>Close</strong></div>
+            </div>
+          </section>
+        </section>
+      </section>
+    </main>
+    
+    <script src="/static/script.js"></script>
+  </body>
+</html>
